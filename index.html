@@ -145,15 +145,14 @@ textarea{width:100%;margin-top:10px;font:inherit;color:var(--ink);background:var
 <input id="prior" inputmode="decimal" placeholder="Необязательно">
 <small>Для нового бизнеса укажи 0. Если поле пустое, используем годовой доход из блока 2026.</small></label>
 </div>
-<details>
-<summary>Ставки и настройки взносов</summary>
 <div class="grid">
-<label>Ставка «Доходы», %
+<label>Ставка «Доходы» в 2027 году, %
 <input id="rateIncome" inputmode="decimal" value="6" required></label>
-<label>Ставка «Доходы минус расходы», %
+<label>Ставка «Доходы минус расходы» в 2027 году, %
 <input id="rateNet" inputmode="decimal" value="15" required></label>
 </div>
-<p class="muted">Льготную ставку вводи после проверки права на неё по правилам 2027 года. Для расчёта по нулевой ставке нужен отдельный сценарий.</p>
+<details id="ownSettings">
+<summary>Настройки взносов ИП за себя</summary>
 <div id="ownFields" class="grid">
 <label>Фиксированные взносы ИП за 2027 год, ₽
 <input id="fixed" inputmode="decimal" value="61 154" required>
@@ -380,7 +379,7 @@ function checkVat(year, prior, income) {
 
 function syncType() {
   $('staffField').hidden = $('type').value === 'solo';
-  $('ownFields').hidden = $('type').value === 'company';
+  $('ownSettings').hidden = $('type').value === 'company';
   $('staffField26').hidden = $('type26').value === 'solo';
   $('ownFields26').hidden = $('type26').value === 'company';
 }
