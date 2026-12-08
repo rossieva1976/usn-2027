@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор УСН 2027</title>
+<style>
+:root{color-scheme:light;--bg:#edf3f0;--paper:#fff;--ink:#172e28;--muted:#4b625b;--line:#c8d6cf;--accent:#11634c;--soft:#e1f3ea}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131e1a;--paper:#1e2d27;--ink:#edf8f1;--muted:#b6cac1;--line:#50685d;--accent:#a9e3cb;--soft:#2c493d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(100% - 28px,760px);margin:clamp(20px,7vw,58px) auto}
+header{margin-bottom:20px}h1{font-size:clamp(30px,7vw,54px);line-height:1.04;margin:0 0 12px;letter-spacing:-.04em}h2{font-size:23px;margin:0 0 12px}h3{margin:0 0 9px;font-size:17px}
+p{margin:0 0 10px}.panel{padding:clamp(15px,4vw,27px);background:var(--paper);border:1px solid var(--line);border-radius:18px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grid>[hidden],[hidden]{display:none}
+label{display:block;font-weight:650}small,.muted,footer{color:var(--muted);font-size:14px}
+input,select,button{font:inherit}input,select{display:block;width:100%;margin:5px 0 2px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:44px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+details{margin-top:15px}summary{cursor:pointer;color:var(--accent);font-weight:650}details>.grid,details>p{margin-top:10px}
+button{border:1px solid var(--accent);padding:10px 15px;border-radius:9px;font-weight:700;cursor:pointer;background:var(--soft);color:var(--ink);min-height:44px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.primary{background:#11634c;color:#fff}.card{border:1px solid var(--line);border-radius:13px;padding:13px;overflow-wrap:anywhere}.winner{background:var(--soft);border-color:var(--accent)}
+dl{margin:0}dt{font-size:14px;color:var(--muted)}dd{margin:0 0 8px;font-variant-numeric:tabular-nums}dd:last-child{margin:0}.amount{font-size:24px;font-weight:750}.notice{margin:12px 0 0}.error{margin:12px 0 0;font-weight:650}a{color:var(--accent)}footer{margin-top:16px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+</head>
+<body>
+<main>
+<header>
+<h1>Калькулятор УСН 2027</h1>
+<p>Сравни налог за год на объектах «Доходы» и «Доходы минус расходы».</p>
+</header>
+<form id="calculator" class="panel" novalidate>
+<h2>Данные для расчёта</h2>
+<div class="grid">
+<label>Кто применяет УСН
+<select id="type">
+<option value="solo">ИП без выплат физлицам</option>
+<option value="employer">ИП с выплатами физлицам</option>
+<option value="company">Организация</option>
+</select></label>
+<label>Доходы для УСН за 2027 год, ₽
+<input id="income" inputmode="decimal" placeholder="Например, 8 000 000" required>
+<small>Налоговые доходы без предъявленного покупателям НДС.</small></label>
+<label>Признаваемые расходы за год, ₽
+<input id="expenses" inputmode="decimal" placeholder="0">
+<small>Включи учтённые взносы за работников. Взносы ИП за себя калькулятор добавит отдельно.</small></label>
+<label id="staffField" hidden>Взносы за работников для уменьшения УСН, ₽
+<input id="staff" inputmode="decimal" placeholder="0">
+<small>Введи сумму, которую можно учесть при УСН «Доходы».</small></label>
+<label>Доходы за 2026 год для порога НДС, ₽
+<input id="prior" inputmode="decimal" placeholder="Необязательно">
+<small>Для нового бизнеса укажи 0.</small></label>
+</div>
+<details>
+<summary>Ставки и настройки взносов</summary>
+<div class="grid">
+<label>Ставка «Доходы», %
+<input id="rateIncome" inputmode="decimal" value="6" required></label>
+<label>Ставка «Доходы минус расходы», %
+<input id="rateNet" inputmode="decimal" value="15" required></label>
+</div>
+<p class="muted">Льготную ставку вводи после проверки права на неё по правилам 2027 года. Для расчёта по нулевой ставке нужен отдельный сценарий.</p>
+<div id="ownFields" class="grid">
+<label>Фиксированные взносы ИП за 2027 год, ₽
+<input id="fixed" inputmode="decimal" value="61 154" required>
+<small>Сумма за полный год. Для неполного года или льготного случая введи свой расчёт.</small></label>
+<label>Неучтённый ранее взнос 1% за 2026 год, ₽
+<input id="priorExtra" inputmode="decimal" placeholder="0">
+<small>Укажи часть, которую вправе учесть в 2027 году.</small></label>
+<label>Когда учитывать 1% за 2027 год для УСН
+<select id="extraYear"><option value="current">В 2027 году</option><option value="next">В 2028 году</option></select>
+<small>В сравнении нагрузки взнос входит в обязательства за 2027 год при любом выборе.</small></label>
+</div>
+</details>
+<div class="actions">
+<button class="primary" type="submit">Рассчитать</button>
+<button type="button" id="example">Заполнить пример</button>
+<button type="reset">Сбросить</button>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+</form>
+<section id="results" class="panel" aria-live="polite" hidden>
+<h2 id="comparison">Результат</h2>
+<div class="grid">
+<article id="incomeCard" class="card">
+<h3>Доходы</h3>
+<dl>
+<dt>Налог до уменьшения</dt><dd id="gross"></dd>
+<dt>Уменьшение на взносы</dt><dd id="deduction"></dd>
+<dt>Годовой налог</dt><dd id="incomeTax" class="amount"></dd>
+<div class="ownResult"><dt>Взносы ИП за себя за 2027 год</dt><dd id="ownIncome"></dd>
+<dt>Налог + взносы ИП за себя</dt><dd id="incomeTotal" class="amount"></dd></div>
+</dl>
+</article>
+<article id="netCard" class="card">
+<h3>Доходы минус расходы</h3>
+<dl>
+<dt>Налог по ставке</dt><dd id="regular"></dd>
+<dt>Минимальный налог</dt><dd id="minimum"></dd>
+<dt>Годовой налог</dt><dd id="netTax" class="amount"></dd>
+<div class="ownResult"><dt>Взносы ИП за себя за 2027 год</dt><dd id="ownNet"></dd>
+<dt>Налог + взносы ИП за себя</dt><dd id="netTotal" class="amount"></dd></div>
+</dl>
+</article>
+</div>
+<p id="vat" class="notice"></p>
+</section>
+<section class="panel">
+<h2>Что входит в расчёт</h2>
+<p>Годовой налог до зачёта авансов. Для ИП сравнение по сумме налога и собственных взносов за 2027 год. Для организации сравнение по налогу.</p>
+<p>Модель для одного режима УСН и одной ставки на каждый объект. НДС, торговый сбор, убытки и разница минимального налога прошлых лет, совмещение режимов и право на УСН требуют отдельного расчёта. Введённые суммы остаются на устройстве.</p>
+<details><summary>Нормативная база</summary>
+<p><a href="https://www.nalog.gov.ru/rn77/ip/ip_pay_taxes/usn/">ФНС об УСН</a> · <a href="https://www.nalog.gov.ru/rn10/news/activities_fts/16676169/">Взносы ИП за 2027 год</a> · <a href="https://www.nalog.gov.ru/rn38/news/activities_fts/16681443/">Порог освобождения от НДС</a></p>
+<p>Статьи 145, 346.15–346.21 и 430 НК РФ. Правила сверены на 08.12.2026.</p>
+</details>
+</section>
+<footer>Разработано бухгалтерией ИП Стефахиной Е.С. · Составитель Россиева Н.М.</footer>
+</main>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2, minimumFractionDigits: 0 });
+const VAT_LIMIT = 20_000_000;
+const EXTRA_LIMIT = 342_923;
+
+// Scale inputs to integer kopecks and percentage points to hundredths.
+function read(id, fallback, max = 10_000_000_000) {
+  const field = $(id);
+  const raw = field.value.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+  if (!raw && fallback !== undefined) return fallback;
+  if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number(raw) > max) {
+    const label = field.closest('label').firstChild.textContent.trim();
+    throw {field, message: 'Проверь поле «' + label + '». Допустимо число от 0 до ' + max.toLocaleString('ru-RU') + ' с двумя знаками после запятой.'};
+  }
+  if ((id === 'rateIncome' || id === 'rateNet') && Number(raw) === 0) {
+    throw {field, message: 'Введи ставку выше 0%. Нулевая ставка требует отдельного расчёта.'};
+  }
+  return Math.round(Number(raw) * 100);
+}
+
+function calculate({type, income, expenses, staff, fixed, priorExtra, includeExtra, rateIncome, rateNet}) {
+  const ip = type !== 'company';
+  const extra = base => ip ? Math.min(EXTRA_LIMIT * 100, Math.round(Math.max(0, base - 30_000_000) / 100)) : 0;
+  const extraIncome = extra(income);
+  const extraNet = extra(income - expenses);
+  const unroundedTax = income * rateIncome / 1_000_000;
+  const gross = Math.round(unroundedTax);
+  const reduction = (staff + fixed + priorExtra + (includeExtra ? extraIncome : 0)) / 100;
+  const cap = type === 'solo' ? unroundedTax : unroundedTax / 2;
+  const incomeTax = Math.round(unroundedTax - Math.min(cap, reduction));
+  const deduction = gross - incomeTax;
+  const netBase = Math.max(0, income - expenses - fixed - priorExtra - (includeExtra ? extraNet : 0));
+  const regular = Math.round(netBase * rateNet / 1_000_000);
+  const minimum = Math.round(income / 10_000);
+  const netTax = Math.max(regular, minimum);
+  const ownIncome = (fixed + extraIncome) / 100;
+  const ownNet = (fixed + extraNet) / 100;
+  return {gross, deduction, incomeTax, regular, minimum, netTax, ownIncome, ownNet,
+    incomeTotal: incomeTax + ownIncome, netTotal: netTax + ownNet};
+}
+
+function vatNote(prior, income) {
+  if (prior !== null && prior > VAT_LIMIT * 100) return 'НДС: доход за 2026 год выше 20 млн ₽. Проверь обязанности по НДС с 1 января 2027 года.';
+  if (income > VAT_LIMIT * 100) return 'НДС: доход за 2027 год выше 20 млн ₽. При освобождении на начало года обязанности возникают с 1-го числа месяца после превышения.';
+  if (prior === null) return 'НДС: чтобы проверить порог освобождения на начало 2027 года, введи доход за 2026 год.';
+  return 'НДС: по введённым доходам порог освобождения 20 млн ₽ соблюдён. Для отдельных операций действуют специальные правила.';
+}
+
+function syncType() {
+  $('staffField').hidden = $('type').value === 'solo';
+  $('ownFields').hidden = $('type').value === 'company';
+}
+
+const form = $('calculator');
+function clearResult() {
+  $('results').hidden = true;
+  $('error').hidden = true;
+  form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
+}
+form.addEventListener('input', clearResult);
+$('type').addEventListener('change', syncType);
+form.addEventListener('reset', () => setTimeout(() => { syncType(); clearResult(); }, 0));
+$('example').addEventListener('click', () => {
+  $('type').value = 'solo';
+  $('income').value = '8 000 000';
+  $('expenses').value = '5 800 000';
+  $('prior').value = '7 000 000';
+  $('rateIncome').value = '6';
+  $('rateNet').value = '15';
+  $('fixed').value = '61 154';
+  $('priorExtra').value = '';
+  $('extraYear').value = 'current';
+  syncType();
+  form.requestSubmit();
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  clearResult();
+  try {
+    const type = $('type').value;
+    const ip = type !== 'company';
+    const income = read('income');
+    const result = calculate({
+      type, income, expenses: read('expenses', 0), staff: type === 'solo' ? 0 : read('staff', 0),
+      fixed: ip ? read('fixed', undefined, 61_154) : 0,
+      priorExtra: ip ? read('priorExtra', 0, 321_818) : 0,
+      includeExtra: $('extraYear').value === 'current',
+      rateIncome: read('rateIncome', undefined, 6), rateNet: read('rateNet', undefined, 15)
+    });
+    const vat = vatNote(read('prior', null), income);
+    for (const [id, value] of Object.entries(result)) $(id).textContent = money.format(value);
+    const diff = Math.round((result.incomeTotal - result.netTotal) * 100) / 100;
+    $('comparison').textContent = diff === 0 ? 'Суммы равны' :
+      (diff < 0 ? '«Доходы»' : '«Доходы минус расходы»') + ' дешевле на ' + money.format(Math.abs(diff));
+    $('incomeCard').classList.toggle('winner', diff < 0);
+    $('netCard').classList.toggle('winner', diff > 0);
+    document.querySelectorAll('.ownResult').forEach(group => { group.hidden = !ip; });
+    $('vat').textContent = vat;
+    $('results').hidden = false;
+  } catch (error) {
+    if (!error.field) throw error;
+    $('error').textContent = error.message;
+    $('error').hidden = false;
+    const details = error.field.closest('details');
+    if (details) details.open = true;
+    error.field.setAttribute('aria-invalid', 'true');
+    error.field.focus();
+  }
+});
+window.addEventListener('DOMContentLoaded', () => {
+  window.Telegram?.WebApp?.ready();
+  window.Telegram?.WebApp?.expand();
+});
+</script>
+</body>
+</html>
