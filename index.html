@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Калькулятор УСН 2027</title>
 <style>
-:root{color-scheme:light;--bg:#edf3f0;--paper:#fff;--ink:#172e28;--muted:#4b625b;--line:#c8d6cf;--accent:#11634c;--soft:#e1f3ea}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131e1a;--paper:#1e2d27;--ink:#edf8f1;--muted:#b6cac1;--line:#50685d;--accent:#a9e3cb;--soft:#2c493d}}
+:root{color-scheme:light;--bg:#edf4fc;--paper:#fff;--ink:#172e28;--muted:#4b625b;--line:#c8d6cf;--accent:#18578d;--soft:#e2f0ff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#131e1a;--paper:#1e2d27;--ink:#edf8f1;--muted:#b6cac1;--line:#50685d;--accent:#abdaff;--soft:#223f5d}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 main{width:min(100% - 28px,760px);margin:clamp(20px,7vw,58px) auto}
 header{margin-bottom:20px}h1{font-size:clamp(30px,7vw,54px);line-height:1.04;margin:0 0 12px;letter-spacing:-.04em}h2{font-size:23px;margin:0 0 12px}h3{margin:0 0 9px;font-size:17px}
@@ -17,9 +17,13 @@ input,select,button{font:inherit}input,select{display:block;width:100%;margin:5p
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 details{margin-top:15px}summary{cursor:pointer;color:var(--accent);font-weight:650}details>.grid,details>p{margin-top:10px}
 button{border:1px solid var(--accent);padding:10px 15px;border-radius:9px;font-weight:700;cursor:pointer;background:var(--soft);color:var(--ink);min-height:44px}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.primary{background:#11634c;color:#fff}.card{border:1px solid var(--line);border-radius:13px;padding:13px;overflow-wrap:anywhere}.winner{background:var(--soft);border-color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.primary{background:#18578d;color:#fff}.card{border:1px solid var(--line);border-radius:13px;padding:13px;overflow-wrap:anywhere}.winner{background:var(--soft);border-color:var(--accent)}
 dl{margin:0}dt{font-size:14px;color:var(--muted)}dd{margin:0 0 8px;font-variant-numeric:tabular-nums}dd:last-child{margin:0}.amount{font-size:24px;font-weight:750}.notice{margin:12px 0 0}.error{margin:12px 0 0;font-weight:650}a{color:var(--accent)}footer{margin-top:16px}
 @media(max-width:480px){.grid{grid-template-columns:1fr}}
+fieldset{border:0;padding:0;margin:0;min-width:0}fieldset + fieldset{margin-top:16px}
+textarea{width:100%;margin-top:10px;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px}
+.year-compare{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+@media print{body{background:white;color:black}form,footer,#rules,.export{display:none!important}.panel{border:0;padding:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 </head>
@@ -27,10 +31,100 @@ dl{margin:0}dt{font-size:14px;color:var(--muted)}dd{margin:0 0 8px;font-variant-
 <main>
 <header>
 <h1>Калькулятор УСН 2027</h1>
-<p>Сравни налог за год на объектах «Доходы» и «Доходы минус расходы».</p>
+<p>Сравни объекты УСН за 2027 год и добавь данные за 2026 год, чтобы увидеть разницу между годами.</p>
 </header>
 <form id="calculator" class="panel" novalidate>
-<h2>Данные для расчёта</h2>
+<h2>Данные за 2027 год</h2>
+<label>Регион применения УСН
+<select id="region"><option value="">Выбери регион</option>
+<option value="01">Адыгея</option>
+<option value="04">Алтай, республика</option>
+<option value="22">Алтайский край</option>
+<option value="28">Амурская область</option>
+<option value="29">Архангельская область</option>
+<option value="30">Астраханская область</option>
+<option value="02">Башкортостан</option>
+<option value="31">Белгородская область</option>
+<option value="32">Брянская область</option>
+<option value="03">Бурятия</option>
+<option value="33">Владимирская область</option>
+<option value="34">Волгоградская область</option>
+<option value="35">Вологодская область</option>
+<option value="36">Воронежская область</option>
+<option value="05">Дагестан</option>
+<option value="79">Еврейская автономная область</option>
+<option value="75">Забайкальский край</option>
+<option value="37">Ивановская область</option>
+<option value="06">Ингушетия</option>
+<option value="38">Иркутская область</option>
+<option value="07">Кабардино-Балкария</option>
+<option value="39">Калининградская область</option>
+<option value="08">Калмыкия</option>
+<option value="40">Калужская область</option>
+<option value="41">Камчатский край</option>
+<option value="09">Карачаево-Черкесия</option>
+<option value="10">Карелия</option>
+<option value="42">Кемеровская область — Кузбасс</option>
+<option value="43">Кировская область</option>
+<option value="11">Коми</option>
+<option value="44">Костромская область</option>
+<option value="23">Краснодарский край</option>
+<option value="24">Красноярский край</option>
+<option value="91">Крым</option>
+<option value="45">Курганская область</option>
+<option value="46">Курская область</option>
+<option value="47">Ленинградская область</option>
+<option value="48">Липецкая область</option>
+<option value="49">Магаданская область</option>
+<option value="12">Марий Эл</option>
+<option value="13">Мордовия</option>
+<option value="77">Москва</option>
+<option value="50">Московская область</option>
+<option value="51">Мурманская область</option>
+<option value="83">Ненецкий автономный округ</option>
+<option value="52">Нижегородская область</option>
+<option value="53">Новгородская область</option>
+<option value="54">Новосибирская область</option>
+<option value="55">Омская область</option>
+<option value="56">Оренбургская область</option>
+<option value="57">Орловская область</option>
+<option value="58">Пензенская область</option>
+<option value="59">Пермский край</option>
+<option value="25">Приморский край</option>
+<option value="60">Псковская область</option>
+<option value="61">Ростовская область</option>
+<option value="62">Рязанская область</option>
+<option value="63">Самарская область</option>
+<option value="78">Санкт-Петербург</option>
+<option value="64">Саратовская область</option>
+<option value="14">Саха (Якутия)</option>
+<option value="65">Сахалинская область</option>
+<option value="66">Свердловская область</option>
+<option value="92">Севастополь</option>
+<option value="15">Северная Осетия — Алания</option>
+<option value="67">Смоленская область</option>
+<option value="26">Ставропольский край</option>
+<option value="68">Тамбовская область</option>
+<option value="16">Татарстан</option>
+<option value="69">Тверская область</option>
+<option value="70">Томская область</option>
+<option value="71">Тульская область</option>
+<option value="17">Тыва</option>
+<option value="72">Тюменская область</option>
+<option value="18">Удмуртия</option>
+<option value="73">Ульяновская область</option>
+<option value="27">Хабаровский край</option>
+<option value="19">Хакасия</option>
+<option value="86">Ханты-Мансийский автономный округ — Югра</option>
+<option value="74">Челябинская область</option>
+<option value="20">Чечня</option>
+<option value="21">Чувашия</option>
+<option value="87">Чукотский автономный округ</option>
+<option value="89">Ямало-Ненецкий автономный округ</option>
+<option value="76">Ярославская область</option>
+<option value="other">Другой регион</option></select></label>
+<p class="muted" id="regionHelp">Ставки по умолчанию 6% и 15%. Льготную ставку введи после проверки условий на нужный год.</p>
+<p id="regionLine" hidden><a id="regionLaw" target="_blank" rel="noopener">Условия УСН на сайте ФНС</a></p>
 <div class="grid">
 <label>Кто применяет УСН
 <select id="type">
@@ -49,7 +143,7 @@ dl{margin:0}dt{font-size:14px;color:var(--muted)}dd{margin:0 0 8px;font-variant-
 <small>Введи сумму, которую можно учесть при УСН «Доходы».</small></label>
 <label>Доходы за 2026 год для порога НДС, ₽
 <input id="prior" inputmode="decimal" placeholder="Необязательно">
-<small>Для нового бизнеса укажи 0.</small></label>
+<small>Для нового бизнеса укажи 0. Если поле пустое, используем годовой доход из блока 2026.</small></label>
 </div>
 <details>
 <summary>Ставки и настройки взносов</summary>
@@ -72,6 +166,61 @@ dl{margin:0}dt{font-size:14px;color:var(--muted)}dd{margin:0 0 8px;font-variant-
 <small>В сравнении нагрузки взнос входит в обязательства за 2027 год при любом выборе.</small></label>
 </div>
 </details>
+<label>Доходы за 2027 год для порога НДС, ₽
+<input id="vatIncome" inputmode="decimal" placeholder="Как доходы для УСН">
+<small>Заполни, если сумма для порога отличается от годового дохода для расчёта УСН.</small></label>
+<details id="months2027"><summary>Уточнить месяц возникновения НДС в 2027 году</summary>
+<p class="muted">Укажи доходы для порога НДС по месяцам. Пустые месяцы считаются нулевыми. Сумма должна совпасть с годовым доходом для проверки порога.</p>
+<div class="grid"><label>Январь, ₽<input id="m2027-0" inputmode="decimal" placeholder="0"></label>
+<label>Февраль, ₽<input id="m2027-1" inputmode="decimal" placeholder="0"></label>
+<label>Март, ₽<input id="m2027-2" inputmode="decimal" placeholder="0"></label>
+<label>Апрель, ₽<input id="m2027-3" inputmode="decimal" placeholder="0"></label>
+<label>Май, ₽<input id="m2027-4" inputmode="decimal" placeholder="0"></label>
+<label>Июнь, ₽<input id="m2027-5" inputmode="decimal" placeholder="0"></label>
+<label>Июль, ₽<input id="m2027-6" inputmode="decimal" placeholder="0"></label>
+<label>Август, ₽<input id="m2027-7" inputmode="decimal" placeholder="0"></label>
+<label>Сентябрь, ₽<input id="m2027-8" inputmode="decimal" placeholder="0"></label>
+<label>Октябрь, ₽<input id="m2027-9" inputmode="decimal" placeholder="0"></label>
+<label>Ноябрь, ₽<input id="m2027-10" inputmode="decimal" placeholder="0"></label>
+<label>Декабрь, ₽<input id="m2027-11" inputmode="decimal" placeholder="0"></label></div></details><details id="compareDetails"><summary>Добавить сравнение с 2026 годом</summary>
+<p class="muted">Заполни годовой доход, чтобы включить сравнение. Для каждого года можно задать свой тип плательщика, расходы и ставки.</p>
+<fieldset id="year2026"><div class="grid">
+<label>Кто применял УСН в 2026 году<select id="type26">
+<option value="solo">ИП без выплат физлицам</option><option value="employer">ИП с выплатами физлицам</option><option value="company">Организация</option>
+</select></label>
+<label>Доходы для УСН за 2026 год, ₽<input id="income26" inputmode="decimal" placeholder="Необязательно"></label>
+<label>Признаваемые расходы за 2026 год, ₽<input id="expenses26" inputmode="decimal" placeholder="0"><small>Включи взносы за работников. Взносы ИП за себя добавляются отдельно.</small></label>
+<label id="staffField26" hidden>Взносы за работников для уменьшения УСН, ₽<input id="staff26" inputmode="decimal" placeholder="0"></label>
+<label>Ставка «Доходы» в 2026 году, %<input id="rateIncome26" inputmode="decimal" value="6"></label>
+<label>Ставка «Доходы минус расходы» в 2026 году, %<input id="rateNet26" inputmode="decimal" value="15"></label>
+<label>Доходы за 2025 год для порога НДС, ₽<input id="prior26" inputmode="decimal" placeholder="Необязательно"></label>
+<label>Доходы за 2026 год для порога НДС, ₽<input id="vatIncome26" inputmode="decimal" placeholder="Как доходы для УСН"></label>
+</div>
+<div id="sverdlovskPreset" hidden>
+<p class="muted">Свердловская область. Ставка 7% за 2026 год применяется при выполнении условий статьи 4 областного закона № 13-ОЗ. <a href="https://base.garant.ru/413653834/1b93c134b90c6071b4dc3f495464b753/" target="_blank" rel="noopener">Условия ставки 7%</a></p>
+<button type="button" id="applySeven">Подставить 7% за 2026 год</button>
+</div>
+<details id="ownFields26"><summary>Взносы ИП за себя в расчёте за 2026 год</summary>
+<div class="grid">
+<label>Фиксированные взносы за 2026 год, ₽<input id="fixed26" inputmode="decimal" value="57 390"></label>
+<label>Неучтённый ранее взнос 1% за 2025 год, ₽<input id="priorExtra26" inputmode="decimal" placeholder="0"></label>
+<label>Когда учитывать 1% за 2026 год для УСН<select id="extraYear26"><option value="current">В 2026 году</option><option value="next">В 2027 году</option></select></label>
+</div></details>
+<details id="months2026"><summary>Уточнить месяц возникновения НДС в 2026 году</summary>
+<p class="muted">Укажи доходы для порога НДС по месяцам. Пустые месяцы считаются нулевыми. Сумма должна совпасть с годовым доходом для проверки порога.</p>
+<div class="grid"><label>Январь, ₽<input id="m2026-0" inputmode="decimal" placeholder="0"></label>
+<label>Февраль, ₽<input id="m2026-1" inputmode="decimal" placeholder="0"></label>
+<label>Март, ₽<input id="m2026-2" inputmode="decimal" placeholder="0"></label>
+<label>Апрель, ₽<input id="m2026-3" inputmode="decimal" placeholder="0"></label>
+<label>Май, ₽<input id="m2026-4" inputmode="decimal" placeholder="0"></label>
+<label>Июнь, ₽<input id="m2026-5" inputmode="decimal" placeholder="0"></label>
+<label>Июль, ₽<input id="m2026-6" inputmode="decimal" placeholder="0"></label>
+<label>Август, ₽<input id="m2026-7" inputmode="decimal" placeholder="0"></label>
+<label>Сентябрь, ₽<input id="m2026-8" inputmode="decimal" placeholder="0"></label>
+<label>Октябрь, ₽<input id="m2026-9" inputmode="decimal" placeholder="0"></label>
+<label>Ноябрь, ₽<input id="m2026-10" inputmode="decimal" placeholder="0"></label>
+<label>Декабрь, ₽<input id="m2026-11" inputmode="decimal" placeholder="0"></label></div></details>
+</fieldset></details>
 <div class="actions">
 <button class="primary" type="submit">Рассчитать</button>
 <button type="button" id="example">Заполнить пример</button>
@@ -80,6 +229,7 @@ dl{margin:0}dt{font-size:14px;color:var(--muted)}dd{margin:0 0 8px;font-variant-
 <p id="error" class="error" role="alert" hidden></p>
 </form>
 <section id="results" class="panel" aria-live="polite" hidden>
+<p class="muted" id="resultContext">Расчёт за 2027 год</p>
 <h2 id="comparison">Результат</h2>
 <div class="grid">
 <article id="incomeCard" class="card">
@@ -104,14 +254,27 @@ dl{margin:0}dt{font-size:14px;color:var(--muted)}dd{margin:0 0 8px;font-variant-
 </article>
 </div>
 <p id="vat" class="notice"></p>
+<div id="history" class="year-compare" hidden>
+<h2>Сравнение 2026 и 2027 годов</h2>
+<p class="muted">В нагрузку входят УСН и собственные взносы ИП соответствующего года.</p>
+<div id="historyCards" class="grid"></div>
+<p id="vat26" class="notice"></p>
+</div>
+<div class="actions export">
+<button type="button" id="download">Скачать расчёт</button>
+<button type="button" id="copy">Копировать расчёт</button>
+<button type="button" id="print">Печать / PDF</button>
+</div>
+<div id="copyFallback" class="export" hidden><label>Текст расчёта для копирования<textarea id="exportText" readonly rows="6"></textarea></label></div>
+<p id="exportStatus" class="notice export" role="status"></p>
 </section>
-<section class="panel">
+<section class="panel" id="rules">
 <h2>Что входит в расчёт</h2>
 <p>Годовой налог до зачёта авансов. Для ИП сравнение по сумме налога и собственных взносов за 2027 год. Для организации сравнение по налогу.</p>
-<p>Модель для одного режима УСН и одной ставки на каждый объект. НДС, торговый сбор, убытки и разница минимального налога прошлых лет, совмещение режимов и право на УСН требуют отдельного расчёта. Введённые суммы остаются на устройстве.</p>
+<p>Модель для одного режима УСН и одной ставки на каждый объект. Сумма НДС, торговый сбор, убытки и разница минимального налога прошлых лет, совмещение режимов и право на УСН требуют отдельного расчёта. Проверка НДС показывает освобождение по порогу доходов. Для отдельных операций, в том числе ввоза и исполнения обязанностей налогового агента, действуют свои правила. Введённые суммы остаются на устройстве.</p>
 <details><summary>Нормативная база</summary>
 <p><a href="https://www.nalog.gov.ru/rn77/ip/ip_pay_taxes/usn/">ФНС об УСН</a> · <a href="https://www.nalog.gov.ru/rn10/news/activities_fts/16676169/">Взносы ИП за 2027 год</a> · <a href="https://www.nalog.gov.ru/rn38/news/activities_fts/16681443/">Порог освобождения от НДС</a></p>
-<p>Статьи 145, 346.15–346.21 и 430 НК РФ. Правила сверены на 08.12.2026.</p>
+<p>Статьи 145, 346.15–346.21 и 430 НК РФ. Федеральные законы от 04.07.2026 № 228-ФЗ и от 30.11.2026 № 363-ФЗ. Правила сверены на 08.12.2026.</p>
 </details>
 </section>
 <footer>Разработано бухгалтерией ИП Стефахиной Е.С. · Составитель Россиева Н.М.</footer>
@@ -122,7 +285,12 @@ dl{margin:0}dt{font-size:14px;color:var(--muted)}dd{margin:0 0 8px;font-variant-
 const $ = id => document.getElementById(id);
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2, minimumFractionDigits: 0 });
 const VAT_LIMIT = 20_000_000;
-const EXTRA_LIMIT = 342_923;
+const RULES = {
+  2026: { fixed: 57_390, extraLimit: 321_818, priorLimit: 300_888 },
+  2027: { fixed: 61_154, extraLimit: 342_923, priorLimit: 321_818 }
+};
+const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+let report = '';
 
 // Scale inputs to integer kopecks and percentage points to hundredths.
 function read(id, fallback, max = 10_000_000_000) {
@@ -133,15 +301,15 @@ function read(id, fallback, max = 10_000_000_000) {
     const label = field.closest('label').firstChild.textContent.trim();
     throw {field, message: 'Проверь поле «' + label + '». Допустимо число от 0 до ' + max.toLocaleString('ru-RU') + ' с двумя знаками после запятой.'};
   }
-  if ((id === 'rateIncome' || id === 'rateNet') && Number(raw) === 0) {
+  if (id.startsWith('rate') && Number(raw) === 0) {
     throw {field, message: 'Введи ставку выше 0%. Нулевая ставка требует отдельного расчёта.'};
   }
   return Math.round(Number(raw) * 100);
 }
 
-function calculate({type, income, expenses, staff, fixed, priorExtra, includeExtra, rateIncome, rateNet}) {
+function calculate({year = 2027, type, income, expenses, staff, fixed, priorExtra, includeExtra, rateIncome, rateNet}) {
   const ip = type !== 'company';
-  const extra = base => ip ? Math.min(EXTRA_LIMIT * 100, Math.round(Math.max(0, base - 30_000_000) / 100)) : 0;
+  const extra = base => ip ? Math.min(RULES[year].extraLimit * 100, Math.round(Math.max(0, base - 30_000_000) / 100)) : 0;
   const extraIncome = extra(income);
   const extraNet = extra(income - expenses);
   const unroundedTax = income * rateIncome / 1_000_000;
@@ -160,28 +328,138 @@ function calculate({type, income, expenses, staff, fixed, priorExtra, includeExt
     incomeTotal: incomeTax + ownIncome, netTotal: netTax + ownNet};
 }
 
-function vatNote(prior, income) {
-  if (prior !== null && prior > VAT_LIMIT * 100) return 'НДС: доход за 2026 год выше 20 млн ₽. Проверь обязанности по НДС с 1 января 2027 года.';
-  if (income > VAT_LIMIT * 100) return 'НДС: доход за 2027 год выше 20 млн ₽. При освобождении на начало года обязанности возникают с 1-го числа месяца после превышения.';
-  if (prior === null) return 'НДС: чтобы проверить порог освобождения на начало 2027 года, введи доход за 2026 год.';
-  return 'НДС: по введённым доходам порог освобождения 20 млн ₽ соблюдён. Для отдельных операций действуют специальные правила.';
+function vatNote(year, prior, income, months) {
+  const limit = VAT_LIMIT * 100;
+  const prefix = 'НДС ' + year + '. ';
+  if (prior === null) {
+    return prefix + (income > limit
+      ? 'По годовому доходу порог превышен. Укажи доход за предыдущий год, чтобы отличить обязанность с января от превышения в течение года.'
+      : 'Укажи доход за предыдущий год, чтобы проверить освобождение с января.');
+  }
+  if (prior > limit) return prefix + 'Освобождения по порогу нет с 1 января ' + year + ' года.';
+  if (income <= limit) return prefix + 'По введённым доходам действует освобождение по порогу 20 млн ₽.';
+  if (!months) return prefix + 'Порог превышен. Заполни доходы по месяцам, чтобы определить дату. Обязанность возникает с 1-го числа следующего месяца.';
+  let total = 0;
+  const crossing = months.findIndex(amount => {
+    total += amount;
+    return total > limit;
+  });
+  const date = crossing === 11
+    ? '01.01.' + (year + 1)
+    : '01.' + String(crossing + 2).padStart(2, '0') + '.' + year;
+  return prefix + 'Превышение порога — ' + MONTHS[crossing].toLowerCase() + '. Освобождение прекращается с ' + date + '.';
+}
+
+function readYear(year) {
+  const suffix = year === 2026 ? '26' : '';
+  const get = id => id + suffix;
+  const income = read(get('income'), year === 2026 ? null : undefined);
+  if (income === null) return null;
+  const type = $(get('type')).value;
+  const ip = type !== 'company';
+  const rules = RULES[year];
+  return {year, type, income, expenses: read(get('expenses'), 0),
+    staff: type === 'solo' ? 0 : read(get('staff'), 0),
+    fixed: ip ? read(get('fixed'), undefined, rules.fixed) : 0,
+    priorExtra: ip ? read(get('priorExtra'), 0, rules.priorLimit) : 0,
+    includeExtra: $(get('extraYear')).value === 'current',
+    rateIncome: read(get('rateIncome'), undefined, 6),
+    rateNet: read(get('rateNet'), undefined, 15)};
+}
+
+function checkVat(year, prior, income) {
+  const fields = MONTHS.map((_, index) => 'm' + year + '-' + index);
+  if (!fields.some(id => $(id).value.trim())) return vatNote(year, prior, income, null);
+  const values = fields.map(id => read(id, 0));
+  if (values.reduce((sum, amount) => sum + amount, 0) !== income) {
+    throw {field: $(fields[0]), message: 'Сверь помесячный доход за ' + year +
+      ' год. Сумма должна совпасть с годовым доходом для проверки НДС (' + money.format(income / 100) + ').'};
+  }
+  return vatNote(year, prior, income, values);
 }
 
 function syncType() {
   $('staffField').hidden = $('type').value === 'solo';
   $('ownFields').hidden = $('type').value === 'company';
+  $('staffField26').hidden = $('type26').value === 'solo';
+  $('ownFields26').hidden = $('type26').value === 'company';
+}
+
+function syncRegion() {
+  const region = $('region').value;
+  $('regionLine').hidden = !region;
+  $('sverdlovskPreset').hidden = region !== '66';
+  $('regionLaw').href = region === 'other'
+    ? 'https://www.nalog.gov.ru/rn77/taxation/taxes/usn/'
+    : 'https://www.nalog.gov.ru/rn' + region + '/taxation/taxes/usn/';
+}
+
+function yearChange(label, before, after) {
+  const delta = Math.round((after - before) * 100) / 100;
+  return label + ' · 2026: ' + money.format(before) + ' · 2027: ' + money.format(after) +
+    ' · ' + (delta === 0 ? 'без изменения' :
+      (delta > 0 ? 'рост на ' : 'снижение на ') + money.format(Math.abs(delta)));
+}
+
+function renderHistory(before, after, vat) {
+  $('history').hidden = !before;
+  if (!before) return [];
+  const lines = [
+    yearChange('Доходы', before.incomeTotal, after.incomeTotal),
+    yearChange('Доходы минус расходы', before.netTotal, after.netTotal),
+  ];
+  $('historyCards').replaceChildren(...lines.map(line => {
+    const card = document.createElement('p');
+    card.className = 'card';
+    card.textContent = line;
+    return card;
+  }));
+  $('vat26').textContent = vat;
+  return lines;
+}
+
+function reportYear(input, result, vat) {
+  const amount = cents => money.format(cents / 100);
+  const details = input.type === 'company' ? '' :
+    '\nФиксированные взносы: ' + amount(input.fixed) +
+    '\nДополнительный взнос 1% за год: ' + money.format(result.ownIncome - input.fixed / 100) +
+    ' / ' + money.format(result.ownNet - input.fixed / 100) +
+    '\nВзносы за прошлый год, учтённые в УСН: ' + amount(input.priorExtra) +
+    '\n1% за расчётный год учтён в налоге: ' + (input.includeExtra ? 'да' : 'в следующем году');
+  return [
+    String(input.year) + ' · ' + $('type' + (input.year === 2026 ? '26' : '')).selectedOptions[0].textContent,
+    'Доходы: ' + amount(input.income) + ' · расходы: ' + amount(input.expenses),
+    'Ставки: ' + input.rateIncome / 100 + '% / ' + input.rateNet / 100 + '%',
+    'Годовой налог «Доходы»: ' + money.format(result.incomeTax),
+    'Годовой налог «Доходы минус расходы»: ' + money.format(result.netTax),
+    'Нагрузка «Доходы»: ' + money.format(result.incomeTotal),
+    'Нагрузка «Доходы минус расходы»: ' + money.format(result.netTotal) + details,
+    vat
+  ].join('\n');
 }
 
 const form = $('calculator');
 function clearResult() {
   $('results').hidden = true;
   $('error').hidden = true;
+  $('copyFallback').hidden = true;
+  $('exportStatus').textContent = '';
+  report = '';
   form.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid');
 }
 form.addEventListener('input', clearResult);
 $('type').addEventListener('change', syncType);
-form.addEventListener('reset', () => setTimeout(() => { syncType(); clearResult(); }, 0));
+$('type26').addEventListener('change', syncType);
+$('region').addEventListener('change', syncRegion);
+$('applySeven').addEventListener('click', () => {
+  $('rateNet26').value = '7';
+  clearResult();
+});
+form.addEventListener('reset', () => setTimeout(() => { syncType(); syncRegion(); clearResult(); }, 0));
 $('example').addEventListener('click', () => {
+  form.reset();
+  $('region').value = '66';
+  syncRegion();
   $('type').value = 'solo';
   $('income').value = '8 000 000';
   $('expenses').value = '5 800 000';
@@ -192,43 +470,78 @@ $('example').addEventListener('click', () => {
   $('priorExtra').value = '';
   $('extraYear').value = 'current';
   syncType();
-  form.requestSubmit();
+  setTimeout(() => form.requestSubmit(), 0);
 });
 form.addEventListener('submit', event => {
   event.preventDefault();
   clearResult();
   try {
-    const type = $('type').value;
-    const ip = type !== 'company';
-    const income = read('income');
-    const result = calculate({
-      type, income, expenses: read('expenses', 0), staff: type === 'solo' ? 0 : read('staff', 0),
-      fixed: ip ? read('fixed', undefined, 61_154) : 0,
-      priorExtra: ip ? read('priorExtra', 0, 321_818) : 0,
-      includeExtra: $('extraYear').value === 'current',
-      rateIncome: read('rateIncome', undefined, 6), rateNet: read('rateNet', undefined, 15)
-    });
-    const vat = vatNote(read('prior', null), income);
+    const current = readYear(2027);
+    const previous = readYear(2026);
+    const ip = current.type !== 'company';
+    const result = calculate(current);
+    const olderResult = previous && calculate(previous);
+    const olderVatIncome = previous && read('vatIncome26', previous.income);
+    const vat = checkVat(2027, read('prior', olderVatIncome), read('vatIncome', current.income));
+    const olderVat = previous && checkVat(2026, read('prior26', null), olderVatIncome);
     for (const [id, value] of Object.entries(result)) $(id).textContent = money.format(value);
     const diff = Math.round((result.incomeTotal - result.netTotal) * 100) / 100;
+    $('resultContext').textContent = '2027 год · ' +
+      (current.type === 'company' ? 'налог УСН' : 'налог УСН и взносы ИП за себя') +
+      ($('region').value ? ' · ' + $('region').selectedOptions[0].textContent : '');
     $('comparison').textContent = diff === 0 ? 'Суммы равны' :
       (diff < 0 ? '«Доходы»' : '«Доходы минус расходы»') + ' дешевле на ' + money.format(Math.abs(diff));
     $('incomeCard').classList.toggle('winner', diff < 0);
     $('netCard').classList.toggle('winner', diff > 0);
     document.querySelectorAll('.ownResult').forEach(group => { group.hidden = !ip; });
     $('vat').textContent = vat;
+    const changes = renderHistory(olderResult, result, olderVat);
+    report = ['Калькулятор УСН · 2026–2027', $('region').value ? $('region').selectedOptions[0].textContent : '',
+      previous ? reportYear(previous, olderResult, olderVat) : '',
+      reportYear(current, result, vat), $('comparison').textContent, ...changes,
+      'Нагрузка включает УСН и собственные взносы ИП. НДС в сумму нагрузки не входит.']
+      .filter(Boolean).join('\n\n');
     $('results').hidden = false;
   } catch (error) {
     if (!error.field) throw error;
     $('error').textContent = error.message;
     $('error').hidden = false;
-    const details = error.field.closest('details');
-    if (details) details.open = true;
+    let details = error.field.closest('details');
+    while (details) {
+      details.open = true;
+      details = details.parentElement.closest('details');
+    }
     error.field.setAttribute('aria-invalid', 'true');
     error.field.focus();
   }
 });
+$('download').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob(['\uFEFF', report], {type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'usn-calculation.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  $('exportStatus').textContent = 'Если Telegram не сохранил файл, воспользуйся кнопкой «Копировать расчёт».';
+});
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(report);
+    $('exportStatus').textContent = 'Расчёт скопирован.';
+  } catch {
+    $('copyFallback').hidden = false;
+    $('exportText').value = report;
+    $('exportText').focus();
+    $('exportText').select();
+    $('exportStatus').textContent = 'Скопируй выделенный текст через меню устройства.';
+  }
+});
+$('print').addEventListener('click', () => window.print());
 window.addEventListener('DOMContentLoaded', () => {
+  syncType();
+  syncRegion();
   window.Telegram?.WebApp?.ready();
   window.Telegram?.WebApp?.expand();
 });
